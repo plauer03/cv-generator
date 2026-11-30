@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV - a bra production ❤️</title>
+    <!-- Externe Bibliotheken -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <!-- Schriftarten -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:wght@400;600&family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-editor: #f8f9fa;
+            --bg-preview: #525659;
+            --accent: #A69068; 
+            --sidebar-bg: #F0EBE3;
+            --font-main: 'Inter', sans-serif;
+            --text-dark: #000000;
+            --text-light: #555;
+            --border: #ddd;
+            
+            /* Deko-Elemente */
+            --deco-pos-x: -40px; 
+            --deco-gap: 15px;    
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-main);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LINKER BEREICH: EDITOR --- */
+        .editor-pane {
+            width: 440px; /* Etwas breiter für die Buttons */
+            background: var(--bg-editor);
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .editor-header {
+            padding: 15px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .header-top h2 { margin: 0; font-size: 1.1rem; }
+
+        /* NEUE BUTTON STYLES */
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            flex: 1;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+            font-weight: 600;
+        }
+        
+        .btn-save { background-color: #2ecc71; color: white; }
+        .btn-load { background-color: #3498db; color: white; }
+        .btn-download { background-color: var(--accent); color: white; }
+        .btn-action:hover { opacity: 0.85; }
+
+        .editor-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .form-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        /* Styling für die editierbaren Titel */
+        .section-title-editor {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        .section-title-input {
+            border: none;
+            border-bottom: 1px dashed #999;
+            width: 70%;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #333;
+            outline: none;
+            padding: 2px 0;
+            background: transparent;
+            text-transform: none;
+            letter-spacing: 0.5px;
+        }
+        
+        .section-title-input:focus { border-bottom: 2px solid var(--accent); }
+
+        .btn-delete-section {
+            color: #ff4d4d;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .btn-delete-section:hover { opacity: 1; }
+
+        /* Inputs */
+        .input-group { margin-bottom: 12px; }
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #777;
+            margin-bottom: 5px;
+            text-transform: none;
+        }
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border 0.2s;
+        }
+        .input-group textarea { resize: vertical; min-height: 60px; }
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Color Picker */
+        .color-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+        /* Toggles */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        /* List Items in Editor */
+        .list-item {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .list-item .remove-btn {
+            position: absolute;
+            top: 5px; right: 5px;
+            color: #ff4d4d;
+            cursor: pointer;
+            background: none; border: none;
+            font-size: 1.1rem;
+            z-index: 2;
+        }
+        .drag-handle, .drag-handle-sub {
+            cursor: grab;
+            color: #aaa;
+            margin-right: 8px;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 8px;
+            background: #eee;
+            border: 1px dashed #ccc;
+            color: #555;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-add:hover { background: #e0e0e0; color: #333; }
+        
+        .btn-add-section {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-add-section:hover { opacity: 0.9; }
+
+        /* --- RECHTER BEREICH: VORSCHAU --- */
+        .preview-pane {
+            flex: 1;
+            background-color: var(--bg-preview);
+            display: flex;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        /* DAS A4 BLATT */
+        #cv-document {
+            width: 210mm;
+            min-height: 297mm; /* Mindestens A4 */
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            position: relative;
+            /* overflow: hidden;  Entfernt, damit lange Inhalte fließen können bei Bedarf */
+            font-family: var(--font-main);
+            color: var(--text-dark);
+        }
+
+        /* --- CV LAYOUT --- */
+        .cv-sidebar {
+            width: 32%; /* Etwas schmaler für mehr Platz rechts */
+            flex-shrink: 0;
+            background-color: var(--sidebar-bg);
+            padding: 40px 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            border-right: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .cv-main {
+            width: 68%;
+            flex-shrink: 0;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Profilbild */
+        .profile-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: block;
+        }
+
+        /* Kontakt */
+        .contact-row {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13.5px;
+            color: #333;
+            line-height: 1.4;
+        }
+        .contact-icon-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 24px;
+        }
+        .contact-icon-wrapper i {
+            color: var(--accent);
+            font-size: 14px;
+        }
+        .contact-text {
+            word-break: break-word;
+        }
+
+        /* HEADER TYPOGRAFIE */
+        .cv-name {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0 0 5px 0;
+            line-height: 1.1;
+            color: #000;
+        }
+        .cv-role {
+            font-size: 16px;
+            color: var(--accent);
+            font-weight: 600;
+            margin: 10px 0 10px 0;
+            letter-spacing: 0.5px;
+            text-transform: none;
+        }
+        
+        .cv-summary {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        /* ÜBERSCHRIFTEN STYLE */
+        .section-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.5px;
+            text-transform: none;
+        }
+        
+        /* Das Design Element: Punkt + Strich */
+        .cv-main .section-header .deco-wrapper {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0; 
+            margin-left: var(--deco-pos-x);
+            margin-right: var(--deco-gap);
+        }
+        
+        .cv-main .section-header .deco-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: block;
+            flex-shrink: 0;
+        }
+        
+        .cv-main .section-header .deco-line {
+            width: 20px; 
+            height: 2px;
+            background: var(--accent);
+            display: block;
+            margin-left: -5px; 
+            flex-shrink: 0;
+        }
+
+        /* Sidebar Section Header (VERGRÖßERT & ANPASSBAR) */
+        .cv-sidebar .section-header {
+            font-size: 16px; /* Hier vergrößert von 13px */
+            font-weight: 700;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            color: #222;
+        }
+
+        /* CONTENT STYLE */
+        .cv-entry {
+            margin-bottom: 13px;
+            position: relative;
+            break-inside: avoid;
+        }
+        
+        .cv-entry-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+        .cv-job-title { 
+            font-weight: 700; 
+            font-size: 15px; 
+            color: #000;
+        }
+        .cv-date { 
+            font-size: 12px; 
+            color: #666; 
+            white-space: nowrap; 
+            margin-left: 15px;
+            font-weight: 600;
+        }
+        .cv-company { 
+            font-size: 13px; 
+            color: var(--accent); 
+            font-weight: 600; 
+            display: block; 
+            margin-bottom: 4px; 
+            letter-spacing: 0.5px;
+        }
+        .cv-desc { 
+            font-size: 13.5px; 
+            color: #444; 
+            line-height: 1.6; 
+            white-space: pre-line; 
+        }
+
+        .sidebar-list-item {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px; /* Auch hier etwas größer */
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* Damit Sidebar Sektionen Abstand haben */
+        .sidebar-section-container {
+            margin-bottom: 30px;
+        }
+
+        @media print {
+            body { display: block; height: auto; overflow: visible; }
+            .editor-pane { display: none; }
+            .preview-pane { padding: 0; display: block; overflow: visible; background: white; }
+            #cv-document {
+                box-shadow: none;
+                width: 100%;
+                min-height: 100vh;
+                margin: 0;
+            }
+            @page { margin: 0; }
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LINKER EDITOR -->
+    <div class="editor-pane">
+        <div class="editor-header">
+            <div class="header-top">
+                <h2><i class="fas fa-edit" style="color:var(--accent)"></i> CV Builder</h2>
+                <!-- <span style="font-size:0.7rem; color:#888;">Version 3.0</span> -->
+            </div>
+            
+            <div class="header-actions">
+                <button class="btn-action btn-save" onclick="exportData()" title="Speichert alle Daten als Datei">
+                    <i class="fas fa-download"></i> Daten sichern
+                </button>
+                <button class="btn-action btn-load" onclick="triggerImport()" title="Lädt eine gespeicherte Datei">
+                    <i class="fas fa-upload"></i> Daten laden
+                </button>
+                <button class="btn-action btn-download" onclick="window.print()" title="Erstellt das PDF">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+            </div>
+            <!-- Hidden File Input -->
+            <input type="file" id="fileImport" style="display:none" accept=".json" onchange="importData(this)">
+        </div>
+        
+        <div class="editor-content">
+            
+            <!-- Design Einstellungen -->
+            <div class="form-section">
+                <div class="section-title-editor"><span style="font-weight:bold; color:#333;">DESIGN & LAYOUT</span></div>
+                
+                <div class="input-group">
+                    <label>Schriftart</label>
+                    <select id="fontSelect" onchange="updateDesign()">
+                        <option value="'Inter', sans-serif">Inter</option>
+                        <option value="'Roboto', sans-serif">Roboto</option>
+                        <option value="'Open Sans', sans-serif">Open Sans</option>
+                        <option value="'Lora', serif">Lora</option>
+                    </select>
+                </div>
+
+                <div class="color-row">
+                    <div style="flex:1">
+                        <label style="font-size:0.75rem; font-weight:600; color:#777; text-transform:none; margin-bottom:5px; display:block;">Akzentfarbe</label>
+                        <div style="display:flex; align-items:center; gap:10px; border:1px solid #ddd; padding:5px; border-radius:4px; background:white;">
+                            <input type="color" id="accentColor" value="#A69068" oninput="updateDesign()">
+                        </div>
+                    </div>
+                    <div style="flex:1">
+                        <label style="font-size:0.75rem; font-weight:600; color:#777; text-transform:none; margin-bottom:5px; display:block;">Sidebar Farbe</label>
+                        <div style="display:flex; align-items:center; gap:10px; border:1px solid #ddd; padding:5px; border-radius:4px; background:white;">
+                            <input type="color" id="sidebarColor" value="#F0EBE3" oninput="updateDesign()">
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border:0; border-top:1px solid #eee; margin:15px 0;">
+
+                <div class="toggle-row">
+                    <span>Profilbild anzeigen</span>
+                    <label class="switch">
+                        <input type="checkbox" id="showPhoto" checked onchange="updatePreview()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span>LinkedIn anzeigen</span>
+                    <label class="switch">
+                        <input type="checkbox" id="showLinkedin" checked onchange="updatePreview()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span>Profiltext anzeigen</span>
+                    <label class="switch">
+                        <input type="checkbox" id="showSummary" checked onchange="updatePreview()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span>Führerschein anzeigen</span>
+                    <label class="switch">
+                        <input type="checkbox" id="showLicense" checked onchange="updatePreview()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Persönlich -->
+            <div class="form-section">
+                <div class="section-title-editor"><span style="font-weight:bold; color:#333;">PERSÖNLICHE DATEN</span></div>
+                
+                <div class="input-group">
+                    <label>Foto hochladen</label>
+                    <input type="file" id="photoInput" accept="image/*">
+                </div>
+                
+                <div style="display:flex; gap:10px;">
+                    <div class="input-group" style="flex:1">
+                        <label>Vorname</label>
+                        <input type="text" id="inpFirst" value="Max" oninput="updatePreview()">
+                    </div>
+                    <div class="input-group" style="flex:1">
+                        <label>Nachname</label>
+                        <input type="text" id="inpLast" value="Mustermann" oninput="updatePreview()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Job Titel</label>
+                    <input type="text" id="inpRole" value="Architekturstudentin" oninput="updatePreview()">
+                </div>
+
+                <div class="input-group">
+                    <label>Profiltext</label>
+                    <textarea id="inpSummary" oninput="updatePreview()">Beispiel: Nach über 5 Jahren Berufserfahrung im ...</textarea>
+                </div>
+                
+                <div class="input-group"><label>Email</label><input type="text" id="inpEmail" value="max.mus@gmx.com" oninput="updatePreview()"></div>
+                <div class="input-group"><label>Telefon</label><input type="text" id="inpPhone" value="+49 170 1234567" oninput="updatePreview()"></div>
+                <div class="input-group"><label>Adresse</label><input type="text" id="inpAddress" value="Musterstraße 1, Berlin" oninput="updatePreview()"></div>
+                <div class="input-group"><label>Geburtsdatum</label><input type="text" id="inpBirth" value="15.05.1985" oninput="updatePreview()"></div>
+                <div class="input-group"><label>Führerschein</label><input type="text" id="inpLicense" value="B" oninput="updatePreview()"></div>
+                <div class="input-group"><label>LinkedIn / Web</label><input type="text" id="inpLinkedin" value="linkedin.com/in/maxm" oninput="updatePreview()"></div>
+            </div>
+
+            <!-- AUSBILDUNG -->
+            <div class="form-section">
+                <div class="section-title-editor">
+                    <input class="section-title-input" id="titleEdu" value="Ausbildung" oninput="updateHeader('edu', this.value)">
+                </div>
+                <div id="edu-editor-list"></div>
+                <button class="btn-add" onclick="addEducation()"><i class="fas fa-plus"></i> Eintrag hinzufügen</button>
+            </div>
+
+            <!-- BERUFSERFAHRUNG -->
+            <div class="form-section">
+                <div class="section-title-editor">
+                    <input class="section-title-input" id="titleExp" value="Berufserfahrung" oninput="updateHeader('exp', this.value)">
+                </div>
+                <div id="exp-editor-list"></div>
+                <button class="btn-add" onclick="addExperience()"><i class="fas fa-plus"></i> Eintrag hinzufügen</button>
+            </div>
+
+            <hr style="border:0; border-top:2px solid #ddd; margin: 30px 0;">
+            <div style="text-align:center; margin-bottom:15px; font-weight:bold; color:#666;">SEITENLEISTE</div>
+
+            <!-- DYNAMISCHE SIDEBAR SEKTIONEN -->
+            <div id="sidebar-sections-editor">
+                <!-- Hier werden Fähigkeiten, Sprachen, etc. generiert -->
+            </div>
+
+            <button class="btn-add-section" onclick="addSidebarSection()">
+                <i class="fas fa-folder-plus"></i> Neue Kategorie hinzufügen
+            </button>
+            <br><br><br>
+
+        </div>
+    </div>
+
+    <!-- RECHTER VORSCHAU BEREICH -->
+    <div class="preview-pane">
+        <div id="cv-document">
+            
+            <!-- Linke Spalte -->
+            <div class="cv-sidebar">
+                
+                <div class="profile-wrapper" id="prev-photo-container">
+                    <! https://i.pravatar.cc/ !>
+                    <! https://pdtxar.com/wp-content/uploads/2019/04/person-placeholder.jpg !>
+                    <img src="https://i.pravatar.cc/" id="prev-photo" class="profile-pic">
+                </div>
+
+                <div class="contact-section">
+                    <div class="contact-row">
+                        <div class="contact-icon-wrapper"><i class="fas fa-phone"></i></div>
+                        <span class="contact-text" id="prev-phone"></span>
+                    </div>
+                    <div class="contact-row">
+                        <div class="contact-icon-wrapper"><i class="fas fa-envelope"></i></div>
+                        <span class="contact-text" id="prev-email"></span>
+                    </div>
+                    <div class="contact-row">
+                        <div class="contact-icon-wrapper"><i class="fas fa-map-marker-alt"></i></div>
+                        <span class="contact-text" id="prev-address"></span>
+                    </div>
+                    <div class="contact-row">
+                        <div class="contact-icon-wrapper"><i class="fas fa-calendar"></i></div>
+                        <span class="contact-text" id="prev-birth"></span>
+                    </div>
+                    <div class="contact-row" id="prev-license-row">
+                        <div class="contact-icon-wrapper"><i class="fas fa-car"></i></div>
+                        <span class="contact-text" id="prev-license"></span>
+                    </div>
+                    <div class="contact-row" id="prev-linkedin-row">
+                        <div class="contact-icon-wrapper"><i class="fab fa-linkedin"></i></div>
+                        <span class="contact-text" id="prev-linkedin"></span>
+                    </div>
+                </div>
+
+                <!-- Dynamischer Container für Sidebar-Sektionen -->
+                <div id="sidebar-preview-container">
+                    <!-- Wird per JS befüllt -->
+                </div>
+
+            </div>
+
+            <!-- Rechte Spalte -->
+            <div class="cv-main">
+                
+                <header>
+                    <h1 class="cv-name"><span id="prev-first"></span> <span id="prev-last"></span></h1>
+                    <div class="cv-role" id="prev-role"></div>
+                    <div class="cv-summary" id="prev-summary"></div>
+                </header>
+
+                <hr style="border:0; border-top:1px solid #eee; width:100%;">
+
+                <!-- Ausbildung -->
+                <section style="margin-top:10px;">
+                    <div class="section-header">
+                        <div class="deco-wrapper"><span class="deco-dot"></span><span class="deco-line"></span></div>
+                        <span id="label-edu">Ausbildung</span>
+                    </div>
+                    <div id="prev-edu-list"></div>
+                </section>
+
+                <!-- Erfahrung -->
+                <section style="margin-top:15px;">
+                    <div class="section-header">
+                        <div class="deco-wrapper"><span class="deco-dot"></span><span class="deco-line"></span></div>
+                        <span id="label-exp">Berufserfahrung</span>
+                    </div>
+                    <div id="prev-exp-list"></div>
+                </section>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- DATEN STATE ---
+        let cvData = {
+            headers: {
+                edu: 'Ausbildung',
+                exp: 'Berufserfahrung'
+            },
+            education: [
+                { id: 1, title: 'Bachelor of Arts', inst: 'Staatliche Akademie der Bildenden Künste', date: '2018', desc: 'Note 1.3, Schwerpunkt Architektur' }
+            ],
+            experience: [
+                { id: 1, title: 'Senior Manager', company: 'Tech Corp', date: '2020 - Heute', desc: 'Leitung von interdisziplinären Teams.\nOptimierung von Prozessen.' },
+                { id: 2, title: 'Junior Architect', company: 'Bau Studio', date: '2018 - 2020', desc: 'Entwurfsplanung und Modellbau.' }
+            ],
+            // Neu: Array für alle Sidebar-Sektionen
+            sidebarSections: [
+                {
+                    id: 'skills', 
+                    title: 'Fähigkeiten', 
+                    items: [{text: 'Projektmanagement'}, {text: 'Strategische Planung'}, {text: 'Teamführung'}]
+                },
+                {
+                    id: 'software', 
+                    title: 'Software', 
+                    items: [{text: 'AutoCAD'}, {text: 'Adobe Creative Cloud'}, {text: 'MS Office'}]
+                },
+                {
+                    id: 'langs', 
+                    title: 'Sprachen', 
+                    items: [{text: 'Deutsch (Muttersprache)'}, {text: 'Englisch (C2)'}]
+                },
+                {
+                    id: 'interests', 
+                    title: 'Interessen', 
+                    items: [{text: 'Reisen & Kultur'}, {text: 'Fotografie'}]
+                }
+            ]
+        };
+
+        // --- SPEICHERN / LADEN LOGIK ---
+
+        // 1. Lokaler Browser Speicher (Auto-Save)
+        function saveToLocal() {
+            // Sammle alle Input Werte, die nicht in cvData sind
+            const domData = gatherDOMData();
+            const fullSave = { cvData, domData };
+            localStorage.setItem('cv_builder_bra_production_v1', JSON.stringify(fullSave));
+        }
+
+        function loadFromLocal() {
+            const saved = localStorage.getItem('cv_builder_bra_production_v1');
+            if(saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if(parsed.cvData) cvData = parsed.cvData;
+                    if(parsed.domData) distributeDOMData(parsed.domData);
+                    console.log("Backup geladen.");
+                } catch(e) { console.error("Fehler beim Laden des Backups", e); }
+            }
+        }
+
+        // 2. Datei Export (Download)
+        function exportData() {
+            const domData = gatherDOMData();
+            const fullSave = { cvData, domData };
+            const dataStr = JSON.stringify(fullSave, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'mein-cv-daten.json';
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // 3. Datei Import (Upload)
+        function triggerImport() { document.getElementById('fileImport').click(); }
+
+        function importData(input) {
+            const file = input.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Validierung grob
+                    if(parsed.cvData && parsed.domData) {
+                        cvData = parsed.cvData;
+                        distributeDOMData(parsed.domData);
+                        // Refresh UI
+                        renderEditorLists();
+                        renderSidebarEditor();
+                        updateDesign();
+                        updatePreview();
+                        alert("Daten erfolgreich geladen!");
+                    } else {
+                        alert("Ungültiges Dateiformat.");
+                    }
+                } catch(err) {
+                    alert("Fehler beim Lesen der Datei.");
+                }
+            };
+            reader.readAsText(file);
+            input.value = ''; // Reset input
+        }
+
+        // Hilfsfunktion: Sammelt alle einfachen Inputs (Name, Farben, Toggles)
+        function gatherDOMData() {
+            return {
+                personal: {
+                    first: val('inpFirst'), last: val('inpLast'), role: val('inpRole'),
+                    summary: val('inpSummary'), email: val('inpEmail'), phone: val('inpPhone'),
+                    address: val('inpAddress'), birth: val('inpBirth'), linkedin: val('inpLinkedin'),
+                    license: val('inpLicense')
+                },
+                design: {
+                    font: val('fontSelect'), accent: val('accentColor'), sidebar: val('sidebarColor'),
+                    showPhoto: document.getElementById('showPhoto').checked,
+                    showLinkedin: document.getElementById('showLinkedin').checked,
+                    showSummary: document.getElementById('showSummary').checked,
+                    showLicense: document.getElementById('showLicense').checked
+                },
+                imgSrc: document.getElementById('prev-photo').src
+            };
+        }
+
+        // Hilfsfunktion: Verteilt geladene Daten zurück in die Inputs
+        function distributeDOMData(data) {
+            if(!data) return;
+            // Personal
+            setVal('inpFirst', data.personal.first); setVal('inpLast', data.personal.last);
+            setVal('inpRole', data.personal.role); setVal('inpSummary', data.personal.summary);
+            setVal('inpEmail', data.personal.email); setVal('inpPhone', data.personal.phone);
+            setVal('inpAddress', data.personal.address); setVal('inpBirth', data.personal.birth);
+            setVal('inpLinkedin', data.personal.linkedin); setVal('inpLicense', data.personal.license);
+            
+            // Design
+            setVal('fontSelect', data.design.font); setVal('accentColor', data.design.accent);
+            setVal('sidebarColor', data.design.sidebar);
+            document.getElementById('showPhoto').checked = data.design.showPhoto;
+            document.getElementById('showLinkedin').checked = data.design.showLinkedin;
+            document.getElementById('showSummary').checked = data.design.showSummary;
+            document.getElementById('showLicense').checked = data.design.showLicense;
+
+            // Bild (wenn Base64 gespeichert war)
+            if(data.imgSrc && data.imgSrc.length > 100) {
+                document.getElementById('prev-photo').src = data.imgSrc;
+            }
+        }
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocal(); // Backup laden
+            
+            renderEditorLists();
+            renderSidebarEditor(); 
+            updateDesign();
+            updatePreview();
+            
+            // Drag & Drop für Hauptsektionen
+            new Sortable(document.getElementById('edu-editor-list'), { handle: '.drag-handle', animation: 150, onEnd: updateListOrder('education') });
+            new Sortable(document.getElementById('exp-editor-list'), { handle: '.drag-handle', animation: 150, onEnd: updateListOrder('experience') });
+        });
+
+        // --- CORE FUNCTIONS ---
+        
+        function updateDesign() {
+            const accent = document.getElementById('accentColor').value;
+            const sidebar = document.getElementById('sidebarColor').value;
+            const font = document.getElementById('fontSelect').value;
+            
+            const root = document.documentElement;
+            root.style.setProperty('--accent', accent);
+            root.style.setProperty('--sidebar-bg', sidebar);
+            root.style.setProperty('--font-main', font);
+            saveToLocal();
+        }
+
+        function updateHeader(key, value) {
+            cvData.headers[key] = value;
+            document.getElementById('label-' + key).innerText = value;
+            saveToLocal();
+        }
+
+        function updatePreview() {
+            // Text Felder
+            setText('prev-first', val('inpFirst'));
+            setText('prev-last', val('inpLast'));
+            setText('prev-role', val('inpRole'));
+            setText('prev-summary', val('inpSummary'));
+            setText('prev-phone', val('inpPhone'));
+            setText('prev-email', val('inpEmail'));
+            setText('prev-address', val('inpAddress'));
+            setText('prev-birth', val('inpBirth'));
+            setText('prev-linkedin', val('inpLinkedin'));
+            setText('prev-license', val('inpLicense')); 
+            
+            // Labels
+            setText('label-edu', cvData.headers.edu);
+            setText('label-exp', cvData.headers.exp);
+
+            // Toggles
+            toggleDisplay('prev-photo-container', 'showPhoto');
+            toggleDisplay('prev-linkedin-row', 'showLinkedin');
+            toggleDisplay('prev-summary', 'showSummary');
+            toggleDisplay('prev-license-row', 'showLicense'); 
+
+            // Listen Rendern (Hauptteil)
+            renderPreviewList('prev-edu-list', cvData.education);
+            renderPreviewList('prev-exp-list', cvData.experience);
+
+            // Listen Rendern (Sidebar Dynamisch)
+            renderSidebarPreview();
+            
+            saveToLocal(); // IMMER SPEICHERN
+        }
+
+        // --- RENDER SIDEBAR VORSCHAU ---
+        function renderSidebarPreview() {
+            const container = document.getElementById('sidebar-preview-container');
+            container.innerHTML = '';
+
+            cvData.sidebarSections.forEach(section => {
+                let itemsHtml = '';
+                section.items.forEach(item => {
+                    itemsHtml += `<span class="sidebar-list-item">${item.text}</span>`;
+                });
+
+                container.innerHTML += `
+                    <div class="sidebar-section-container">
+                        <div class="section-header">${section.title}</div>
+                        <div>${itemsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- HELPER ---
+        function val(id) { return document.getElementById(id).value; }
+        function setVal(id, v) { document.getElementById(id).value = v; }
+        function setText(id, text) { document.getElementById(id).innerText = text; }
+        function toggleDisplay(targetId, checkId) {
+            const el = document.getElementById(targetId);
+            const checked = document.getElementById(checkId).checked;
+            const isGrid = targetId.includes('row');
+            if (checked) {
+                el.style.display = isGrid ? 'grid' : (targetId.includes('container') ? 'flex' : 'block');
+            } else {
+                el.style.display = 'none';
+            }
+        }
+
+        // --- BILD UPLOAD ---
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    document.getElementById('prev-photo').src = ev.target.result;
+                    saveToLocal();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- LISTEN LOGIK HAUPTBEREICH (CRUD) ---
+
+        function renderEditorLists() {
+            // Education
+            const eduContainer = document.getElementById('edu-editor-list');
+            eduContainer.innerHTML = '';
+            cvData.education.forEach((item, index) => {
+                eduContainer.innerHTML += `
+                    <div class="list-item" data-index="${index}">
+                        <button class="remove-btn" onclick="removeItem('education', ${index})">&times;</button>
+                        <i class="fas fa-bars drag-handle"></i>
+                        <div class="input-group"><input placeholder="Abschluss" value="${item.title}" oninput="updateItem('education', ${index}, 'title', this.value)"></div>
+                        <div class="input-group"><input placeholder="Schule/Uni" value="${item.inst}" oninput="updateItem('education', ${index}, 'inst', this.value)"></div>
+                        <div class="input-group"><input placeholder="Datum" value="${item.date}" oninput="updateItem('education', ${index}, 'date', this.value)"></div>
+                        <div class="input-group"><textarea placeholder="Beschreibung" oninput="updateItem('education', ${index}, 'desc', this.value)">${item.desc}</textarea></div>
+                    </div>`;
+            });
+
+            // Experience
+            const expContainer = document.getElementById('exp-editor-list');
+            expContainer.innerHTML = '';
+            cvData.experience.forEach((item, index) => {
+                expContainer.innerHTML += `
+                    <div class="list-item" data-index="${index}">
+                        <button class="remove-btn" onclick="removeItem('experience', ${index})">&times;</button>
+                        <i class="fas fa-bars drag-handle"></i>
+                        <div class="input-group"><input placeholder="Position" value="${item.title}" oninput="updateItem('experience', ${index}, 'title', this.value)"></div>
+                        <div class="input-group"><input placeholder="Firma" value="${item.company}" oninput="updateItem('experience', ${index}, 'company', this.value)"></div>
+                        <div class="input-group"><input placeholder="Datum" value="${item.date}" oninput="updateItem('experience', ${index}, 'date', this.value)"></div>
+                        <div class="input-group"><textarea placeholder="Beschreibung" oninput="updateItem('experience', ${index}, 'desc', this.value)">${item.desc}</textarea></div>
+                    </div>`;
+            });
+        }
+
+        function renderPreviewList(containerId, listData) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            listData.forEach(item => {
+                container.innerHTML += `
+                    <div class="cv-entry">
+                        <div class="cv-entry-head">
+                            <span class="cv-job-title">${item.title}</span>
+                            <span class="cv-date">${item.date}</span>
+                        </div>
+                        <span class="cv-company">${item.company || item.inst}</span>
+                        <div class="cv-desc">${item.desc}</div>
+                    </div>`;
+            });
+        }
+
+        // --- DYNAMISCHE SIDEBAR EDITOR LOGIK ---
+
+        function renderSidebarEditor() {
+            const container = document.getElementById('sidebar-sections-editor');
+            container.innerHTML = '';
+
+            cvData.sidebarSections.forEach((section, secIndex) => {
+                // Generiere HTML für die Items in dieser Sektion
+                let itemsHtml = '';
+                section.items.forEach((item, itemIndex) => {
+                    itemsHtml += `
+                        <div class="list-item" style="display:flex; align-items:center; gap:10px;">
+                            <i class="fas fa-bars drag-handle-sub"></i>
+                            <input style="flex:1" value="${item.text}" oninput="updateSidebarItem(${secIndex}, ${itemIndex}, this.value)" placeholder="Eintrag">
+                            <button class="remove-btn" style="position:static" onclick="removeSidebarItem(${secIndex}, ${itemIndex})">&times;</button>
+                        </div>
+                    `;
+                });
+
+                // Generiere den ganzen Block
+                const sectionHtml = `
+                    <div class="form-section">
+                        <div class="section-title-editor">
+                            <input class="section-title-input" value="${section.title}" oninput="updateSidebarTitle(${secIndex}, this.value)">
+                            <button class="btn-delete-section" onclick="removeSidebarSection(${secIndex})" title="Sektion löschen">
+                                <i class="fas fa-trash"></i> Löschen
+                            </button>
+                        </div>
+                        
+                        <div id="sidebar-list-${secIndex}">${itemsHtml}</div>
+                        
+                        <button class="btn-add" onclick="addSidebarItem(${secIndex})"><i class="fas fa-plus"></i> Eintrag hinzufügen</button>
+                    </div>
+                `;
+                container.innerHTML += sectionHtml;
+            });
+
+            // Initialisiere Sortable für jede neue Liste
+            cvData.sidebarSections.forEach((_, secIndex) => {
+                const el = document.getElementById(`sidebar-list-${secIndex}`);
+                if(el) {
+                    new Sortable(el, { 
+                        handle: '.drag-handle-sub', 
+                        animation: 150,
+                        onEnd: (evt) => {
+                            const item = cvData.sidebarSections[secIndex].items[evt.oldIndex];
+                            cvData.sidebarSections[secIndex].items.splice(evt.oldIndex, 1);
+                            cvData.sidebarSections[secIndex].items.splice(evt.newIndex, 0, item);
+                            updatePreview();
+                        }
+                    });
+                }
+            });
+        }
+
+        // --- ACTIONS FOR MAIN SECTIONS ---
+        function addEducation() {
+            cvData.education.push({ title: 'Neuer Abschluss', inst: '', date: '', desc: '' });
+            renderEditorLists(); updatePreview();
+        }
+        function addExperience() {
+            cvData.experience.unshift({ title: 'Neue Position', company: '', date: '', desc: '' }); 
+            renderEditorLists(); updatePreview();
+        }
+        function updateItem(listName, index, field, value) {
+            cvData[listName][index][field] = value;
+            updatePreview();
+        }
+        function removeItem(listName, index) {
+            cvData[listName].splice(index, 1);
+            renderEditorLists(); updatePreview();
+        }
+        function updateListOrder(listName) {
+            return function(evt) {
+                const item = cvData[listName][evt.oldIndex];
+                cvData[listName].splice(evt.oldIndex, 1);
+                cvData[listName].splice(evt.newIndex, 0, item);
+                updatePreview();
+            };
+        }
+
+        // --- ACTIONS FOR DYNAMIC SIDEBAR ---
+        
+        function addSidebarSection() {
+            cvData.sidebarSections.push({
+                id: 'new_' + Date.now(),
+                title: 'Neue Kategorie',
+                items: [{text: 'Erster Eintrag'}]
+            });
+            renderSidebarEditor();
+            updatePreview();
+        }
+
+        function removeSidebarSection(index) {
+            if(confirm("Soll diese Kategorie wirklich gelöscht werden?")) {
+                cvData.sidebarSections.splice(index, 1);
+                renderSidebarEditor();
+                updatePreview();
+            }
+        }
+
+        function updateSidebarTitle(secIndex, newTitle) {
+            cvData.sidebarSections[secIndex].title = newTitle;
+            updatePreview();
+        }
+
+        function addSidebarItem(secIndex) {
+            cvData.sidebarSections[secIndex].items.push({text: ''});
+            renderSidebarEditor();
+            updatePreview();
+        }
+
+        function removeSidebarItem(secIndex, itemIndex) {
+            cvData.sidebarSections[secIndex].items.splice(itemIndex, 1);
+            renderSidebarEditor();
+            updatePreview();
+        }
+
+        function updateSidebarItem(secIndex, itemIndex, newValue) {
+            cvData.sidebarSections[secIndex].items[itemIndex].text = newValue;
+            updatePreview(); 
+        }
+
+    </script>
+</body>
+</html>
